@@ -1,0 +1,51 @@
+package vues;
+
+import archilog.Systeme;
+import archilog.Reseau;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+public class VueReseau extends Application implements archilog.Observer {
+
+    private Systeme systeme;
+    private ListView<String> lvMachines = new ListView<>();
+    private ComboBox<String> cbReseaux = new ComboBox<>();
+
+    public VueReseau(Systeme s) {
+        this.systeme = s;
+        systeme.attach(this);
+    }
+
+    @Override
+    public void start(Stage primaryStage) {
+        VBox root = new VBox(10);
+        root.getChildren().addAll(new Label("Sélectionnez un réseau :"), cbReseaux, new Label("Machines :"), lvMachines);
+
+        cbReseaux.setOnAction(e -> update());
+
+        update(); // initial
+        primaryStage.setScene(new Scene(root, 400, 400));
+        primaryStage.setTitle("Vue Réseau");
+        primaryStage.show();
+    }
+
+    @Override
+    public void update() {
+        cbReseaux.getItems().clear();
+        for (Reseau r : systeme.getTousLesReseaux()) {
+            cbReseaux.getItems().add(r.getNom());
+        }
+
+        lvMachines.getItems().clear();
+        String nomSel = cbReseaux.getValue();
+        if (nomSel != null) {
+            String texte = systeme.afficherToutesMachines(nomSel);
+            for (String ligne : texte.split("\n")) {
+                lvMachines.getItems().add(ligne);
+            }
+        }
+    }
+}

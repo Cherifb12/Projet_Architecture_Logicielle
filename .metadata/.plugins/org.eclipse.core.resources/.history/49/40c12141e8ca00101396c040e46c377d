@@ -1,0 +1,51 @@
+package vues;
+
+import archilog.Systeme;
+import archilog.Reseau;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+public class VueListeReseaux extends Application implements archilog.Observer {
+
+    private Systeme systeme;
+    private ListView<String> lvReseaux = new ListView<>();
+
+    public VueListeReseaux(Systeme s) {
+        this.systeme = s;
+        systeme.attach(this);
+    }
+
+    @Override
+    public void start(Stage primaryStage) {
+        VBox root = new VBox(10);
+        Button btnAjouter = new Button("Ajouter Réseau");
+        Button btnSupprimer = new Button("Supprimer Réseau");
+
+        btnAjouter.setOnAction(e -> {
+            systeme.ajouterReseau("ReseauTest", "192.168.1.0", 2, 2, true);
+        });
+
+        btnSupprimer.setOnAction(e -> {
+            String sel = lvReseaux.getSelectionModel().getSelectedItem();
+            if (sel != null) systeme.supprimerReseau(sel);
+        });
+
+        root.getChildren().addAll(new Label("Liste des réseaux :"), lvReseaux, btnAjouter, btnSupprimer);
+
+        update(); // initial
+        primaryStage.setScene(new Scene(root, 300, 400));
+        primaryStage.setTitle("Vue Liste Réseaux");
+        primaryStage.show();
+    }
+
+    @Override
+    public void update() {
+        lvReseaux.getItems().clear();
+        for (Reseau r : systeme.getTousLesReseaux()) {
+            lvReseaux.getItems().add(r.getNom());
+        }
+    }
+}

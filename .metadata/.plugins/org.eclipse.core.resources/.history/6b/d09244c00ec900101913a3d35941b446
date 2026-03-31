@@ -1,0 +1,37 @@
+package archi_log;
+
+public class Machine implements ElementVisites{
+	private StringBuilder sb = new StringBuilder();
+    public String getTexte() { return sb.toString(); }
+
+    @Override
+    public void agitSur(Reseau r) {
+        sb.append("== Réseau : ").append(r.getNom()).append(" ==\n");
+
+        for (SwitchReseau sw : r.getLesSwitchs()) {
+            sw.applique(this);
+        }
+    }
+
+    @Override
+    public void agitSur(SwitchReseau sw) {
+        sb.append("\nSwitch ").append(sw.getNumeroIp()).append(" :\n");
+
+        // On affiche les machines affectées à CE switch
+        // → On passe par le parent (réseau)
+        for (Machine m : sw.getReseauParent().getLesMachines()) {
+            if (m.getMonSwitch() == sw) {
+                m.applique(this);
+            }
+        }
+    }
+
+    @Override
+    public void agitSur(Machine m) {
+        sb.append("   Machine ")
+          .append(m.getNom())
+          .append(" (IP ").append(m.getNumeroIp()).append(")\n");
+    }
+	
+	
+}

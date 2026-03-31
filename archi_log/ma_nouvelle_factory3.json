@@ -1,0 +1,28 @@
+[
+  {
+    "nom": "Reseau1",
+    "adresse": "192.168.16.0",
+    "masque": 25,
+    "switchs": [
+      {"ip": 1, "manage": true},
+      {"ip": 2, "manage": true}
+    ],
+    "machines": [
+      {"ip": 3, "nom": "Machine 1", "switchIndex": 0},
+      {"ip": 4, "nom": "Machine 2", "switchIndex": 1}
+    ]
+  },
+  {
+    "nom": "Reseau1",
+    "adresse": "192.168.16.0",
+    "masque": 25,
+    "switchs": [
+      {"ip": 1, "manage": true},
+      {"ip": 2, "manage": true}
+    ],
+    "machines": [
+      {"ip": 3, "nom": "Machine 1", "switchIndex": 0},
+      {"ip": 4, "nom": "Machine 2", "switchIndex": 1}
+    ]
+  }
+]

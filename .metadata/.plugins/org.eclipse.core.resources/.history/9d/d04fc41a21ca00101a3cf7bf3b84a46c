@@ -1,0 +1,85 @@
+package archi_log;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class VerifRes {
+	
+	public static boolean masqueValide(Integer masque) {
+        return masque != null && (masque == 16 || masque == 24 || masque == 25);
+    }
+	
+	public static boolean adresseValide(String adresse) {
+        if (adresse == null) return false;
+        String[] octets;
+        if (adresse.endsWith(".")) {
+            adresse = adresse.substring(0, adresse.length() - 1);
+        }
+        octets = adresse.split("\\.");
+        if (octets.length != 3 && octets.length != 4) return false;
+        try {
+            for (String o : octets) {
+                int val = Integer.parseInt(o);
+                if (val < 0 || val > 255) return false;
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return true;
+    }
+	
+	
+	
+	
+	/**
+     * Vérifie que tous les numéroIp sont corrects par rapport au masque
+     * (ex: IP < 2^hostBits)
+     */
+	public static boolean numerosIpValides(List<Integer> ips, int masque) {
+        if (ips == null) return false;
+
+        int maxHost = (int) Math.pow(2, 32 - masque) - 1;
+
+        for (Integer ip : ips) {
+            if (ip == null || ip < 1 || ip > maxHost) return false;
+        }
+        return true;
+    }
+
+	// --- Vérifier que tous les IPs sont uniques ---
+    public static boolean ipsUniques(List<Integer> ips) {
+        if (ips == null) return false;
+
+        Set<Integer> set = new HashSet<>();
+        for (Integer ip : ips) {
+            if (!set.add(ip)) return false; // doublon
+        }
+        return true;
+    }
+
+ // --- Vérifier tout le réseau ---
+    public static boolean reseauValide(String adresse,int masque, List<Integer> ipsSwitchs,List<Integer> ipsMachines) {
+
+    	if (!adresseValide(adresse)) return false;
+        if (!masqueValide(masque)) return false;
+        if (!numerosIpValides(ipsMachines, masque)) return false;
+        if (!numerosIpValides(ipsSwitchs, masque)) return false;
+
+        // Vérification des IP uniques sans merge()
+        java.util.Set<Integer> uniques = new java.util.HashSet<>();
+
+        // Ajout des IP des switchs
+        for (Integer ip : ipsSwitchs) {
+            if (!uniques.add(ip)) return false; // doublon
+        }
+
+        // Ajout des IP des machines
+        for (Integer ip : ipsMachines) {
+            if (!uniques.add(ip)) return false; // doublon
+        }
+
+        return true;
+    }
+    
+}

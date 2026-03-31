@@ -1,0 +1,124 @@
+package archi_log;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class VerifRes {
+
+    // --- Vérification du masque ---
+    public static boolean masqueValide(Integer masque) {
+        return masque != null && (masque == 16 || masque == 24 || masque == 25);
+    }
+
+    // --- Vérification de l'adresse ---
+    public static boolean adresseValide(String adresse) {
+        if (adresse == null) return false;
+
+        String[] octets;
+
+        // empêche 192.168.1. de passer
+        if (adresse.endsWith(".")) return false;
+
+        octets = adresse.split("\\.");
+
+        if (octets.length != 3 && octets.length != 4) return false;
+
+        try {
+            for (String o : octets) {
+                int val = Integer.parseInt(o);
+                if (val < 0 || val > 255) return false;
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return true;
+    }
+
+    // --- Vérifie que les IP respectent le masque ---
+    public static boolean numerosIpValides(List<Integer> ips, int masque) {
+        if (ips == null) return false;
+
+        int maxHost = (1 << (32 - masque)) - 1;  // équivalent à 2^(32-masque) - 1
+
+        for (Integer ip : ips) {
+            if (ip == null || ip < 1 || ip > maxHost) return false;
+        }
+        return true;
+    }
+
+    // --- Vérifie que toutes les IP d'une seule liste sont uniques ---
+    public static boolean ipsUniques(List<Integer> ips) {
+        if (ips == null) return false;
+
+        Set<Integer> set = new HashSet<>();
+        for (Integer ip : ips) {
+            if (!set.add(ip)) return false; // doublon
+        }
+        return true;
+    }
+
+    // --- Vérifie unicité globale switchs + machines ---
+    private static boolean ipsUniquesFusion(List<Integer> a, List<Integer> b) {
+        Set<Integer> set = new HashSet<>();
+        for (Integer ip : a) if (!set.add(ip)) return false;
+        for (Integer ip : b) if (!set.add(ip)) return false;
+        return true;
+    }
+
+    // --- Rapport complet ---
+    public static String verifierReseau(String adresse, int masque, 
+                                        List<Integer> ipsSwitchs, List<Integer> ipsMachines) {
+
+        StringBuilder rapport = new StringBuilder();
+        boolean valide = true;
+
+        // Adresse
+        if (adresseValide(adresse)) {
+            rapport.append("✓ Adresse valide\n");
+        } else {
+            rapport.append("✗ Adresse invalide\n");
+            valide = false;
+        }
+
+        // Masque
+        if (masqueValide(masque)) {
+            rapport.append("✓ Masque valide (").append(masque).append(")\n");
+        } else {
+            rapport.append("✗ Masque invalide (doit être 16, 24 ou 25)\n");
+            valide = false;
+        }
+
+        // IP des switchs
+        if (numerosIpValides(ipsSwitchs, masque)) {
+            rapport.append("✓ IP des switchs valides\n");
+        } else {
+            rapport.append("✗ IP des switchs invalides\n");
+            valide = false;
+        }
+
+        // IP des machines
+        if (numerosIpValides(ipsMachines, masque)) {
+            rapport.append("✓ IP des machines valides\n");
+        } else {
+            rapport.append("✗ IP des machines invalides\n");
+            valide = false;
+        }
+
+        // Unicité
+        if (ipsUniquesFusion(ipsSwitchs, ipsMachines)) {
+            rapport.append("✓ Toutes les IP sont uniques\n");
+        } else {
+            rapport.append("✗ Doublons détectés dans les IP\n");
+            valide = false;
+        }
+
+        // Résultat final
+        if (valide)
+            rapport.append("\n=== RÉSEAU VALIDE ===\n");
+        else
+            rapport.append("\n=== RÉSEAU INVALIDÉ ===\n");
+
+        return rapport.toString();
+    }
+}

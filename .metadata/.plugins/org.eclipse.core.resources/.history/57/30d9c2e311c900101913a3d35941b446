@@ -1,0 +1,28 @@
+package archi_log;
+
+public class AfficheSwitch implements InterVisiteur {
+	private StringBuilder sb = new StringBuilder();
+    public String getTexte() { return sb.toString(); }
+
+    @Override
+    public void agitSur(Reseau r) {
+        sb.append("=== Réseau ").append(r.getNom()).append(" ===\n");
+
+        for (SwitchReseau sw : r.getLesSwitchs()) {
+            sb.append("\nSwitch IP : ").append(sw.getNumeroIp()).append("\n");
+
+            for (Machine m : r.getLesMachines()) {
+                if (m.getMonSwitch() == sw) {
+                    sb.append("  Machine ").append(m.getNom())
+                      .append(" (IP ").append(m.getNumeroIp()).append(")\n");
+                }
+            }
+        }
+    }
+
+    @Override
+    public void agitSur(SwitchReseau s) { }
+
+    @Override
+    public void agitSur(Machine m) { }
+}

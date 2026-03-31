@@ -1,0 +1,83 @@
+package test;
+
+import org.junit.jupiter.api.Test;
+import archi_log.VerifRes;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class VerifResTest {
+
+    @Test
+    void testAdresseValide() {
+        assertTrue(VerifRes.adresseValide("192.168.1.0"));
+        assertTrue(VerifRes.adresseValide("10.0.0.0"));
+        assertFalse(VerifRes.adresseValide("999.0.0.0"));
+        assertFalse(VerifRes.adresseValide("abc.def.1.2"));
+        assertFalse(VerifRes.adresseValide("192.168.1."));
+    }
+
+    @Test
+    void testMasqueValide() {
+        assertTrue(VerifRes.masqueValide(16));
+        assertTrue(VerifRes.masqueValide(24));
+        assertTrue(VerifRes.masqueValide(25));
+
+        assertFalse(VerifRes.masqueValide(20));
+        assertFalse(VerifRes.masqueValide(30));
+    }
+
+    @Test
+    void testNumerosIpValides() {
+        List<Integer> ips = List.of(1, 2, 3);
+
+        assertTrue(VerifRes.numerosIpValides(ips, 24)); // max 255
+
+        List<Integer> ipsInvalides = List.of(300, 2, 3);
+        assertFalse(VerifRes.numerosIpValides(ipsInvalides, 24));
+    }
+
+    @Test
+    void testIpsUniques() {
+        List<Integer> ipsOK = List.of(1, 2, 3);
+        assertTrue(VerifRes.ipsUniques(ipsOK));
+
+        List<Integer> ipsKO = List.of(1, 2, 1);
+        assertFalse(VerifRes.ipsUniques(ipsKO));
+    }
+
+    @Test
+    void testReseauValideComplet() {
+        String adresse = "192.168.1.0";
+        int masque = 24;
+
+        List<Integer> ipsSwitchs = List.of(1, 2);
+        List<Integer> ipsMachines = List.of(3, 4, 5);
+
+        assertTrue(VerifRes.reseauValide(adresse, masque, ipsSwitchs, ipsMachines));
+    }
+
+    @Test
+    void testReseauInvalideIp() {
+        String adresse = "192.168.1.0";
+        int masque = 24;
+
+        List<Integer> ipsSwitchs = List.of(1, 2);
+        List<Integer> ipsMachines = List.of(300); // invalide
+
+        assertFalse(VerifRes.reseauValide(adresse, masque, ipsSwitchs, ipsMachines));
+    }
+
+    @Test
+    void testReseauIpDuplique() {
+        String adresse = "192.168.1.0";
+        int masque = 24;
+
+        List<Integer> ipsSwitchs = List.of(1);
+        List<Integer> ipsMachines = List.of(1); // conflit
+
+        assertFalse(VerifRes.reseauValide(adresse, masque, ipsSwitchs, ipsMachines));
+    }
+}

@@ -1,0 +1,24 @@
+package archilog;
+
+/**
+ * Enumération représentant les différents codes de vérification possibles
+ * lors de la validation d'une adresse IP, d'un masque ou d'un switch.
+ */
+public enum EnumVerif {
+	ADRESSE_ABSENTE,
+    ADRESSE_INVALIDE_FORMAT,
+    ADRESSE_INVALIDE_OCTET,
+    ADRESSE_VALIDE,
+
+    MASQUE_ABSENT,
+    MASQUE_INVALIDE,
+    MASQUE_VALIDE,
+
+    IP_ABSENTE,
+    IP_HORS_MASQUE,
+    IPS_VALIDES,
+
+    DOUBLON_SWITCH,
+    DOUBLON_MACHINE,
+    IP_UNIQUES
+}

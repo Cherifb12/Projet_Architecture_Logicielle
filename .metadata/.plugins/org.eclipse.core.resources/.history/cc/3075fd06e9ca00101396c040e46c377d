@@ -1,0 +1,12 @@
+package test;
+import archilog.Systeme;
+import vues.VueListeReseaux;
+import vues.VueReseau;
+import javafx.application.Application;
+/**
+ * Classe de test pour lancer les deux vues JavaFX
+ * et vérifier l'interaction avec la façade Systeme.
+ */
+public class InterfaceTest {
+
+}

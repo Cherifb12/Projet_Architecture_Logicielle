@@ -1,0 +1,7 @@
+package archi_log;
+
+public interface InterVisiteur {
+	void agitSur(Reseau r);
+    void agitSur(SwitchReseau sw);
+    void agitSur(Machine m);
+}

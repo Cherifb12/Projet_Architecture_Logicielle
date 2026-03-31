@@ -1,0 +1,34 @@
+package archi_log;
+
+public class AfficheSwitch implements InterVisiteur {
+	private StringBuilder texte = new StringBuilder();
+
+    public String getTexte() {
+        return texte.toString();
+    }
+
+    @Override
+    public void agitSur(Reseau r) {
+        texte.append("=== Réseau ").append(r.getNom()).append(" ===\n");
+
+        for (SwitchReseau sw : r.getLesSwitchs()) {
+            sw.applique(this);
+        }
+    }
+
+    @Override
+    public void agitSur(SwitchReseau s) {
+        texte.append("\nSwitch IP : ").append(s.getNumeroIp()).append("\n");
+
+        // afficher les machines reliées
+        // (on cherche dans l’ensemble du réseau)
+        // => ce sera le visiteur machine qui s'affichera
+    }
+
+    @Override
+    public void agitSur(Machine m) {
+        texte.append(" - Machine ")
+             .append(m.getNom())
+             .append(" (IP : ").append(m.getNumeroIp()).append(")\n");
+    }
+}

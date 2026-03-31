@@ -1,0 +1,42 @@
+package archi_log;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class FactoryReseau {
+	private static int nombreMachinesCreees = 0;
+	
+	public static Reseau creerResStandard(String adresseReseau, int nbSwitchs, int nbMachines) {
+		Reseau reseau = new Reseau("ResStandard", adresseReseau,1,24);
+		//List<SwitchReseau> switchs = new ArrayList<>();
+		//List<Machine> machines = new ArrayList<>();
+		List<SwitchReseau> switchs = new ArrayList<>(nbSwitchs);
+		for (int i = 0; i < nbSwitchs; i++) switchs.add(null);
+
+		List<Machine> machines = new ArrayList<>(nbMachines);
+		for (int i = 0; i < nbMachines; i++) machines.add(null);
+	
+	//creerReseau
+	//creerMachine
+	
+	int ipCourante = 2;
+	for (int i = 0; i < nbSwitchs; i++) {
+		switchs.set(i, new SwitchReseau(ipCourante, true)); //
+        ipCourante++;
+    }
+	for (int i = 0; i < nbMachines; i++) {
+        SwitchReseau sw = switchs.get(i % nbSwitchs);
+        machines.set(i, new Machine(ipCourante,"Machine" + (i + 1),sw));
+        ipCourante++;
+        nombreMachinesCreees++;
+    }
+    reseau.setLesSwitchs(switchs);
+    reseau.setLesMachines(machines);
+
+    return reseau;
+}
+
+	public static int getNombreMachinesCreees() {
+        return nombreMachinesCreees;
+    }
+}

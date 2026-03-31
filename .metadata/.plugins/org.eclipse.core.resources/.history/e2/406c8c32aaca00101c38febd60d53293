@@ -1,0 +1,5 @@
+package archi_log;
+
+public interface ElementVisites {
+	void applique(InterVisiteur visiteur);
+}

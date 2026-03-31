@@ -1,0 +1,36 @@
+package archilog;
+
+public class AfficheListeMachine implements InterVisiteur{
+	private StringBuilder texte = new StringBuilder();
+
+    public String getTexte() {
+        return texte.toString();
+    }
+
+    @Override
+    public void agitSur(Reseau r) {
+        texte.append("=== Liste des machines du réseau ")
+             .append(r.getNom()).append(" ===\n");
+
+        for (Machine m : r.getLesMachines()) {
+            m.applique(this);
+        }
+    }
+
+    @Override
+    public void agitSur(SwitchReseau s) {
+        // ce visiteur n’affiche pas les switchs → rien
+    }
+
+    @Override
+    public void agitSur(Machine m) {
+        texte.append("Machine : ").append(m.getNom())
+             .append(" | IP : ").append(m.getNumeroIp());
+
+        if (m.getLeSwitch() != null) {
+            texte.append(" | Switch : ").append(m.getLeSwitch().getNumeroIp());
+        }
+
+        texte.append("\n");
+    }
+}

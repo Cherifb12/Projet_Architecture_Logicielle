@@ -1,0 +1,73 @@
+package test;
+
+import org.junit.jupiter.api.Test;
+
+import archilog.VerifRes;
+
+import java.util.List;
+import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class VerifResTest {
+
+    @Test
+    void testVerifierAdresse() {
+        // Adresses valides
+        assertTrue(VerifRes.verifierAdresse("192.168.1.1").contains("Adresse valide"));
+        assertTrue(VerifRes.verifierAdresse("10.0.0.0").contains("Adresse valide"));
+
+        // Adresses invalides
+        assertTrue(VerifRes.verifierAdresse("999.0.0.0").contains("octet hors limites"));
+        assertTrue(VerifRes.verifierAdresse("abc.def.1.2").contains("non numérique"));
+        assertTrue(VerifRes.verifierAdresse("192.168.1.").contains("terminaison par"));
+        assertTrue(VerifRes.verifierAdresse("192.168").contains("nombre d'octets incorrect"));
+    }
+
+    @Test
+    void testVerifierMasque() {
+        assertTrue(VerifRes.verifierMasque(VerifRes.MASQUE_16).contains("valide"));
+        assertTrue(VerifRes.verifierMasque(VerifRes.MASQUE_24).contains("valide"));
+        assertTrue(VerifRes.verifierMasque(VerifRes.MASQUE_25).contains("valide"));
+
+        assertTrue(VerifRes.verifierMasque(20).contains("invalide"));
+        assertTrue(VerifRes.verifierMasque(null).contains("absent"));
+    }
+
+    @Test
+    void testVerifierNumerosIp() {
+        List<Integer> ipsValides = List.of(1, 2, 3);
+        List<Integer> ipsInvalides = List.of(1, 0, 300, null);
+
+        assertTrue(VerifRes.verifierNumerosIp(ipsValides, 24, "Switchs").contains("toutes les IP sont valides"));
+        String resultat = VerifRes.verifierNumerosIp(ipsInvalides, 24, "Machines");
+        assertTrue(resultat.contains("hors limite") && resultat.contains("IP absente"));
+    }
+
+    @Test
+    void testVerifierUnicite() {
+        List<Integer> switchs = List.of(1, 2);
+        List<Integer> machinesOK = List.of(3, 4);
+        List<Integer> machinesDoublon = List.of(2, 5);
+
+        assertTrue(VerifRes.verifierUnicite(switchs, machinesOK).contains("Toutes les IP sont uniques"));
+        assertTrue(VerifRes.verifierUnicite(switchs, machinesDoublon).contains("Doublon détecté"));
+    }
+
+    @Test
+    void testVerifierReseau() {
+        List<Integer> switchs = List.of(1, 2);
+        List<Integer> machines = List.of(3, 4, 5);
+
+        // Vérification réseau valide (on vérifie que les messages contiennent "valide")
+        VerifRes.verifierReseau("192.168.1.0", 24, switchs, machines);
+
+        // Réseau invalide (IP hors limites)
+        List<Integer> machinesInvalides = List.of(300);
+        VerifRes.verifierReseau("192.168.1.0", 24, switchs, machinesInvalides);
+
+        // Réseau avec doublons
+        List<Integer> machinesDoublon = List.of(2, 5);
+        VerifRes.verifierReseau("192.168.1.0", 24, switchs, machinesDoublon);
+    }
+}

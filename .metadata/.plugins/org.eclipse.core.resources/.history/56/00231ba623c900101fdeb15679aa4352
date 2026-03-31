@@ -1,0 +1,34 @@
+package test;
+
+public class VisiteurTest {
+
+}
+package test;
+
+import archi_log.Systeme;
+
+public class VisiteurTest {
+    public static void main(String[] args) {
+
+        // 1. Création de la façade
+        Systeme sys = new Systeme();
+
+        // 2. Ajout d'un réseau via la façade
+        boolean ok = sys.ajouterReseau("MonReseau", "192.168.1.0", 2, 4);
+
+        if (!ok) {
+            System.out.println("Impossible de créer le réseau.");
+            return;
+        }
+
+        // 3. Test du visiteur AfficheSwitch (affiche par switch)
+        String affichageSwitch = sys.afficherParSwitch("MonReseau");
+        System.out.println("===== Affichage par Switch =====");
+        System.out.println(affichageSwitch);
+
+        // 4. Test du visiteur AfficheListeMachine (liste toutes les machines)
+        String affichageMachines = sys.afficherToutesMachines("MonReseau");
+        System.out.println("===== Liste des Machines =====");
+        System.out.println(affichageMachines);
+    }
+}

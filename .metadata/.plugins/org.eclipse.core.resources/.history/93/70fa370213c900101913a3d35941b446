@@ -1,0 +1,45 @@
+package archi_log;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reseau implements ElementVisites {
+	private String nom;
+	private String adresse;
+	private Integer passerelle;
+	private Integer masqueSousReseau;
+	private List<Machine> lesMachines;
+    private List<SwitchReseau> lesSwitchs;
+	
+	public Reseau (String nom, String adresse, Integer passerelle, Integer masqueSousReseau ) {
+		this.nom=nom;
+		this.adresse = adresse;
+		this.passerelle=passerelle;
+		this.masqueSousReseau=masqueSousReseau;
+	}
+	public String getNom() { return nom; }
+	public void setNom(String nom) { this.nom = nom; }
+	
+	public String getAdresse() {return adresse;}
+	public void setAdresse(String adresse) { this.adresse = adresse; }
+	
+	public Integer getPasserelle () {return passerelle; }
+	public void setPasserelle(String passerelle) { this.adresse = adresse; }
+	
+	public Integer getMasqueSousReseau () {return masqueSousReseau; }
+	public void setMasqueSousReseau(Integer masqueSousReseau) { this.masqueSousReseau = masqueSousReseau; }
+	
+	public List<Machine> getLesMachines () {return lesMachines; }
+	public void setLesMachines(List<Machine> lesMachines) { this.lesMachines = lesMachines; }
+	
+	public List<SwitchReseau> getLesSwitchs (){return lesSwitchs;}
+	public void setLesSwitchs(List<SwitchReseau> lesSwitchs) { this.lesSwitchs = lesSwitchs; }
+	
+	
+	
+	public void applique(InterVisiteur visiteur) {
+        visiteur.agitSur(this);  // identique aux exemples
+    }
+	
+
+}

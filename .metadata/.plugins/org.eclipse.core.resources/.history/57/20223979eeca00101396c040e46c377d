@@ -1,0 +1,30 @@
+package test;
+import archilog.Systeme;
+import vues.VueListeReseaux;
+import vues.VueReseau;
+import javafx.application.Application;
+/**
+ * Classe de test pour lancer les deux vues JavaFX
+ * et vérifier l'interaction avec la façade Systeme.
+ */
+public class InterfaceTest {
+	public static void main(String[] args) {
+        // Créer la façade
+        Systeme sys = new Systeme();
+
+        // Lancer VueListeReseaux dans un thread séparé
+        new Thread(() -> {
+            VueListeReseaux vueListe = new VueListeReseaux();
+            vueListe.setSysteme(sys);
+            Application.launch(VueListeReseaux.class);
+        }).start();
+
+        // Lancer VueReseau dans un autre thread
+        new Thread(() -> {
+            VueReseau vueReseau = new VueReseau();
+            vueReseau.setSysteme(sys);
+            Application.launch(VueReseau.class);
+        }).start();
+    }
+
+}

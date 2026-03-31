@@ -1,0 +1,74 @@
+package archi_log;
+
+import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class VerifResTest {
+
+    @Test
+    void testReseauValide() {
+        // Création d'un switch
+        SwitchReseau sw1 = new SwitchReseau(1, true);
+
+        // Création de machines
+        Machine m1 = new Machine(2, "Machine1", sw1);
+        Machine m2 = new Machine(3, "Machine2", sw1);
+
+        List<SwitchReseau> switchs = new ArrayList<>();
+        switchs.add(sw1);
+
+        List<Machine> machines = new ArrayList<>();
+        machines.add(m1);
+        machines.add(m2);
+
+        // Création d'un réseau valide
+        Reseau r = new Reseau("ResTest", "192.168.0.0", 1, 24);
+        r.setLesSwitchs(switchs);
+        r.setLesMachines(machines);
+
+        // Vérification avec VerifRes
+        assertTrue(VerifRes.reseauValide(r));
+    }
+
+    @Test
+    void testAdresseInvalide() {
+        Reseau r = new Reseau("ResTest", "999.0.0.0", 1, 24);
+        assertFalse(VerifRes.adresseValide(r.getAdresse()));
+    }
+
+    @Test
+    void testMasqueInvalide() {
+        Reseau r = new Reseau("ResTest", "192.168.0.0", 1, 20);
+        assertFalse(VerifRes.masqueValide(r.getMasqueSousReseau()));
+    }
+
+    @Test
+    void testNumeroIpInvalide() {
+        SwitchReseau sw1 = new SwitchReseau(300, true); // IP invalide
+        List<SwitchReseau> switchs = new ArrayList<>();
+        switchs.add(sw1);
+        Reseau r = new Reseau("ResTest", "192.168.0.0", 1, 24);
+        r.setLesSwitchs(switchs);
+        r.setLesMachines(new ArrayList<>());
+        assertFalse(VerifRes.numerosIpValides(r));
+    }
+
+    @Test
+    void testIpsNonUniques() {
+        SwitchReseau sw1 = new SwitchReseau(1, true);
+        Machine m1 = new Machine(1, "Machine1", sw1); // même IP que switch
+        List<SwitchReseau> switchs = new ArrayList<>();
+        switchs.add(sw1);
+        List<Machine> machines = new ArrayList<>();
+        machines.add(m1);
+
+        Reseau r = new Reseau("ResTest", "192.168.0.0", 1, 24);
+        r.setLesSwitchs(switchs);
+        r.setLesMachines(machines);
+
+        assertFalse(VerifRes.ipsUniques(r));
+    }
+}

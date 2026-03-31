@@ -1,0 +1,84 @@
+package archilog;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Set;
+
+public class VerifRes {
+	public static final int MASQUE_16 = 16;
+    public static final int MASQUE_24 = 24;
+    public static final int MASQUE_25 = 25;
+    // --- Vérification du masque ---
+    public static String verifierMasque(Integer masque) {
+        if (masque == null) return "Masque absent";
+        if (masque != MASQUE_16 && masque != MASQUE_24 && masque != MASQUE_25) {
+            return "Masque invalide : " + masque;
+        }
+        return "Masque valide : " + masque;
+    }
+
+ // --- Vérifie l'adresse ---
+    public static String verifierAdresse(String adresse) {
+        if (adresse == null) return "Adresse absente";
+        if (adresse.endsWith(".")) return "Adresse invalide : terminaison par '.'";
+
+        String[] octets = adresse.split("\\.");
+        if (octets.length != 3 && octets.length != 4) return "Adresse invalide : nombre d'octets incorrect";
+
+        try {
+            for (String o : octets) {
+                int val = Integer.parseInt(o);
+                if (val < 0 || val > 255) return "Adresse invalide : octet hors limites (" + val + ")";
+            }
+        } catch (NumberFormatException e) {
+            return "Adresse invalide : non numérique";
+        }
+
+        return "Adresse valide : " + adresse;
+    }
+
+ // --- Vérifie que les IP respectent le masque ---
+    public static String verifierNumerosIp(List<Integer> ips, int masque, String type) {
+        if (ips == null || ips.isEmpty()) return type + " : liste vide";
+
+        int maxHost = (1 << (32 - masque)) - 1; // 2^(32-masque) - 1
+        StringBuilder sb = new StringBuilder();
+        for (Integer ip : ips) {
+            if (ip == null) {
+                sb.append(type).append(" : IP absente\n");
+            } else if (ip < 1 || ip > maxHost) {
+                sb.append(type).append(" : IP ").append(ip).append(" hors limite pour masque ").append(masque).append("\n");
+            }
+        }
+        if (sb.length() == 0) sb.append(type).append(" : toutes les IP sont valides\n");
+        return sb.toString();
+    }
+
+ // --- Vérifie unicité globale switchs + machines ---
+    public static String verifierUnicite(List<Integer> ipsSwitchs, List<Integer> ipsMachines) {
+        Set<Integer> set = new HashSet<>();
+        StringBuilder sb = new StringBuilder();
+
+        for (Integer ip : ipsSwitchs) {
+            if (!set.add(ip)) sb.append("Doublon détecté dans les switchs : IP ").append(ip).append("\n");
+        }
+
+        for (Integer ip : ipsMachines) {
+            if (!set.add(ip)) sb.append("Doublon détecté dans les machines : IP ").append(ip).append("\n");
+        }
+
+        if (sb.length() == 0) sb.append("Toutes les IP sont uniques\n");
+        return sb.toString();
+    }
+
+    // --- Méthode principale pour vérifier un réseau ---
+    public static void verifierReseau(String adresse, int masque, List<Integer> ipsSwitchs, List<Integer> ipsMachines) {
+        System.out.println(verifierAdresse(adresse));
+        System.out.println(verifierMasque(masque));
+        System.out.println(verifierNumerosIp(ipsSwitchs, masque, "Switchs"));
+        System.out.println(verifierNumerosIp(ipsMachines, masque, "Machines"));
+        System.out.println(verifierUnicite(ipsSwitchs, ipsMachines));
+    }
+}
+

@@ -1,0 +1,83 @@
+package vues;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+public class VueReseau {
+	private final Systeme sys;
+
+    private TextField txtNom;
+    private TextField txtAdresse;
+    private TableView<Machine> tableMachines;
+
+    public VueReseau(Systeme sys) {
+        this.sys = sys;
+        sys.attach(this);
+        afficherFenetre();
+    }
+
+    private void afficherFenetre() {
+        Stage fenetre = new Stage();
+        fenetre.setTitle("Détails réseau");
+
+        txtNom = new TextField();
+        txtAdresse = new TextField();
+
+        Button btnModifier = new Button("Modifier réseau");
+        btnModifier.setOnAction(e -> {
+            if (sys.getReseauCourant() != null)
+                sys.modifierReseau(sys.getReseauCourant(), txtNom.getText(), txtAdresse.getText());
+        });
+
+        // Table des machines
+        tableMachines = new TableView<>();
+
+        TableColumn<Machine, String> colNom = new TableColumn<>("Nom");
+        colNom.setCellValueFactory(c -> c.getValue().nomProperty());
+
+        TableColumn<Machine, Number> colIp = new TableColumn<>("IP");
+        colIp.setCellValueFactory(c -> c.getValue().numeroIpProperty());
+
+        tableMachines.getColumns().addAll(colNom, colIp);
+
+        Button btnAjoutMachine = new Button("Ajouter machine");
+        btnAjoutMachine.setOnAction(e -> {
+            sys.ajouterMachine("PC_NEW", 30);
+        });
+
+        Button btnSupprMachine = new Button("Supprimer machine");
+        btnSupprMachine.setOnAction(e -> {
+            Machine m = tableMachines.getSelectionModel().getSelectedItem();
+            if (m != null) sys.supprimerMachine(m);
+        });
+
+        VBox layout = new VBox(10,
+                new Label("Nom réseau"), txtNom,
+                new Label("Adresse"), txtAdresse,
+                btnModifier,
+                new Label("Machines :"), tableMachines,
+                btnAjoutMachine, btnSupprMachine
+        );
+
+        layout.setPadding(new Insets(10));
+
+        fenetre.setScene(new Scene(layout, 400, 500));
+        fenetre.show();
+    }
+
+    @Override
+    public void update() {
+        Reseau r = sys.getReseauCourant();
+        if (r == null) return;
+
+        txtNom.setText(r.getNom());
+        txtAdresse.setText(r.getAdresse());
+
+        tableMachines.setItems(
+            FXCollections.observableArrayList(r.getLesMachines())
+        );
+    }
+
+}

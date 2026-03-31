@@ -1,0 +1,36 @@
+package test;
+import archilog.Systeme;
+import vues.VueListeReseaux;
+import vues.VueReseau;
+import javafx.application.Application;
+import javafx.stage.Stage;
+/**
+ * Classe de test pour lancer les deux vues JavaFX
+ * et vérifier l'interaction avec la façade Systeme.
+ */
+public class InterfaceTest extends Application {
+	@Override
+    public void start(Stage primaryStage) {
+        // Création de la façade
+        Systeme systeme = new Systeme();
+
+        // Ajouter quelques réseaux de test pour commencer
+        systeme.ajouterReseau("Reseau1", "192.168.1.0", 2, 2, true);
+        systeme.ajouterReseau("Reseau2", "10.0.0.0", 1, 1, true);
+
+        // Ouvre la vue de la liste des réseaux
+        VueListeReseaux vueListe = new VueListeReseaux(systeme);
+
+        // Ouvre la vue d'un réseau sélectionné
+        VueReseau vueReseau = new VueReseau(systeme, "Reseau1");
+
+        // Exemple : changement de réseau sélectionné depuis le code
+        // (dans une vraie app, tu relierais ça à une sélection dans la liste)
+        // vueReseau.setReseauSelectionne("Reseau2");
+    }
+
+    public static void main(String[] args) {
+        launch(args); // démarre JavaFX
+    }
+
+}
